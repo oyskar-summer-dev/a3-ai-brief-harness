@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f0eee6">
+<title>A3 TF AI 트렌드 노트 — 카드뉴스</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@1.3.9/dist/web/static/pretendard.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Pretendard', sans-serif; }
+  a { color:#c15f3c; }
+  a:hover { color:#a94e2e; }
+  .card { position:relative; width:1080px; height:1080px; background:#faf9f5; border:1px solid #e6e1d6; border-radius:20px; overflow:hidden; padding:82px; display:flex; flex-direction:column; box-shadow:0 20px 54px rgba(60,50,32,.10); }
+  .wm { position:absolute; right:44px; bottom:8px; font-family:'Newsreader',serif; font-size:340px; color:rgba(199,95,60,.07); line-height:.8; pointer-events:none; font-weight:400; }
+  .top { display:flex; align-items:center; justify-content:space-between; position:relative; z-index:1; }
+  .eyebrow { font-family:'Newsreader',serif; font-style:italic; font-weight:400; font-size:27px; letter-spacing:.01em; color:#a99f8c; }
+  .pg { font-family:'Newsreader',serif; font-weight:400; font-size:25px; color:#a99f8c; font-variant-numeric:tabular-nums; }
+  .sec { display:flex; align-items:center; gap:14px; }
+  .sec-tag { font-weight:700; font-size:22px; letter-spacing:.02em; color:#c15f3c; }
+  .sec-line { width:34px; height:2px; background:#d9a48f; }
+  .title { font-family:'Gowun Batang',serif; font-weight:700; color:#26241f; letter-spacing:-.01em; }
+  .rule { width:72px; height:3px; background:#c15f3c; border-radius:2px; margin-top:26px; }
+  .body { position:relative; z-index:1; flex:1; display:flex; flex-direction:column; justify-content:center; }
+  .bullets { display:flex; flex-direction:column; gap:20px; margin-top:40px; }
+  .bl { display:flex; gap:18px; align-items:flex-start; }
+  .bl-dot { flex:none; width:9px; height:9px; border-radius:50%; background:#c15f3c; margin-top:13px; }
+  .bl p { font-weight:450; font-size:24px; line-height:1.5; color:#413c33; }
+  .hl { color:#c15f3c; font-weight:700; }
+  .foot { position:relative; z-index:1; display:flex; align-items:flex-end; justify-content:space-between; gap:20px; }
+  .src { font-weight:500; font-size:23px; color:#a99f8c; }
+  .src b { color:#6b6355; font-weight:600; }
+  .link { flex:none; display:inline-flex; align-items:center; gap:8px; font-weight:700; font-size:24px; color:#c15f3c; text-decoration:none; padding:11px 22px; border:1.5px solid rgba(193,95,60,.4); border-radius:999px; transition:background .15s,border-color .15s; }
+  .link:hover { background:rgba(193,95,60,.09); border-color:#c15f3c; }
+  .handle { font-family:'Newsreader',serif; font-style:italic; font-weight:400; font-size:24px; color:#a99f8c; }
+</style>
+<style>
+  html,body{height:100%;margin:0;background:#f0eee6;overscroll-behavior:none;word-break:keep-all;}
+  body{display:flex;align-items:center;justify-content:center;height:100dvh;overflow:hidden;}
+  /* 좌우 스와이프 덱 — 높이는 카드 크기만큼, 화면 중앙 배치 */
+  .deck{display:flex;width:100vw;height:var(--cs,60vh);
+        overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;
+        -webkit-overflow-scrolling:touch;scrollbar-width:none;}
+  .deck::-webkit-scrollbar{display:none;}
+  .slide{flex:0 0 100vw;width:100vw;height:100%;
+         display:flex;align-items:center;justify-content:center;
+         scroll-snap-align:center;scroll-snap-stop:always;}
+  /* 고정 1080 카드를 zoom 으로 레이아웃째 축소 → 정렬 안 깨짐 (JS가 --z·--ch 설정) */
+  .slide .card{zoom:var(--z,.4);height:var(--ch,1080px);flex:none;}
+  /* 상단 진행 바 */
+  .bar-wrap{position:fixed;top:0;left:0;right:0;height:4px;background:rgba(0,0,0,.06);z-index:10;}
+  #bar{height:100%;width:4.5%;background:#c15f3c;transition:width .25s ease;}
+  /* 좌우 넘김 버튼 (데스크톱/마우스 전용) */
+  .nav{position:fixed;top:50%;transform:translateY(-50%);z-index:11;
+       width:48px;height:48px;border:none;border-radius:50%;cursor:pointer;
+       background:rgba(255,255,255,.9);box-shadow:0 4px 16px rgba(0,0,0,.14);
+       color:#5b5348;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;
+       transition:background .15s;}
+  .nav:hover{background:#fff;}
+  #prev{left:16px;} #next{right:16px;}
+  @media (pointer:coarse){ .nav{display:none;} }   /* 터치기기: 버튼 숨김(스와이프만) */
+  /* 스와이프 힌트 (첫 진입 후 사라짐) */
+  .hint{position:fixed;bottom:58px;left:50%;transform:translateX(-50%);z-index:10;
+        font-size:13px;color:#a99f8c;background:rgba(255,255,255,.72);padding:5px 12px;border-radius:999px;
+        transition:opacity .5s;pointer-events:none;}
+  .hint.gone{opacity:0;}</style>
+</head>
+<body>
+<div class="bar-wrap"><div id="bar"></div></div>
+<div class="deck">
+<div class="slide"><section data-screen-label="01" class="card">
+    <span class="wm" style="font-size:460px; right:36px; bottom:-40px; color:rgba(199,95,60,.08);">21</span>
+    <div style="position:relative; z-index:1; display:flex; flex-direction:column; height:100%;">
+      <div class="top">
+        <span class="sec-tag" style="font-size:24px;">A3 TF · 주간 AI 브리핑</span>
+        <span class="pg">01 — 10</span>
+      </div>
+      <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+        <div class="eyebrow" style="color:#c15f3c; margin-bottom:30px;">Issue #21 · 2026.12.10</div>
+        <h1 class="title" style="font-size:124px; line-height:1.08;">AI 트렌드 노트<br><span style="color:#c15f3c;">#21</span></h1>
+        <div class="rule" style="width:96px; height:4px; margin-top:36px;"></div>
+      </div>
+      <div class="foot" style="align-items:center;">
+        <span style="font-weight:450; font-size:32px; color:#413c33;">지난 1주의 AI 변화, 골라 담았습니다</span>
+        <span class="handle">A3 TF</span>
+      </div>
+    </div>
+  </section></div>
+<div class="slide"><section data-screen-label="02" class="card">
+    <span class="wm">0</span>
+    <div class="top"><span class="eyebrow">들어가기 전에</span><span class="pg">02 — 10</span></div>
+    <div class="body">
+      <div class="sec"><span class="sec-line"></span><span class="sec-tag">이번 호</span></div>
+      <h2 class="title" style="font-size:76px; line-height:1.12; margin-top:22px;">네 가지 주제, 일곱 편의 글</h2>
+      <nav style="display:grid; margin-top:40px;" aria-label="주제별 목록">
+        <div style="display:flex; align-items:center; gap:22px; padding:22px 0; border-bottom:1px solid #e6e1d6; font-size:32px; color:#413c33;"><small style="font-family:'Newsreader',serif; color:#c15f3c; font-size:24px; min-width:80px;">01</small>AI 보안과 암호<b style="margin-left:auto;">→</b></div>
+        <div style="display:flex; align-items:center; gap:22px; padding:22px 0; border-bottom:1px solid #e6e1d6; font-size:32px; color:#413c33;"><small style="font-family:'Newsreader',serif; color:#c15f3c; font-size:24px; min-width:80px;">02~03</small>AI 제품과 생태계<b style="margin-left:auto;">→</b></div>
+        <div style="display:flex; align-items:center; gap:22px; padding:22px 0; border-bottom:1px solid #e6e1d6; font-size:32px; color:#413c33;"><small style="font-family:'Newsreader',serif; color:#c15f3c; font-size:24px; min-width:80px;">04~05</small>AI 엔지니어링과 일하는 문화<b style="margin-left:auto;">→</b></div>
+        <div style="display:flex; align-items:center; gap:22px; padding:22px 0; border-bottom:1px solid #e6e1d6; font-size:32px; color:#413c33;"><small style="font-family:'Newsreader',serif; color:#c15f3c; font-size:24px; min-width:80px;">06~07</small>사내 AI 커피챗 인사이트<b style="margin-left:auto;">→</b></div>
+      </nav>
+    </div>
+    <div class="foot"><span></span><span class="handle">A3 TF · #21</span></div>
+  </section></div>
+<div class="slide"><section data-screen-label="03" class="card">
+    <span class="wm">1</span>
+    <div class="top"><span class="eyebrow">Section 1</span><span class="pg">03 — 10</span></div>
+    <div class="body">
+      <div class="sec"><span class="sec-line"></span><span class="sec-tag">AI 보안과 암호</span></div>
+      <h2 class="title" style="font-size:39px; line-height:1.14; margin-top:18px;">「AI 기술 발전이 암호학계에 던진 화두」<br>— Anthropic과 OpenAI의 공동 성명 분석</h2>
+      <div class="rule"></div>
+      <div class="bullets">
+        <div class="bl"><span class="bl-dot"></span><p>AI 모델의 추론 능력이 빠르게 좋아지면서, 공개 전 모델의 보안 평가가 <span class="hl">인터넷 보안의 약점을 미리 찾아내는 계기</span>가 되고 있습니다. Anthropic과 OpenAI는 차세대 모델 테스트 중 나온 암호학적 발견과 대응책을 공동 성명으로 발표했습니다.</p></div>
+        <div class="bl"><span class="bl-dot"></span><p>두 회사는 미공개 모델을 평가하다 인터넷 표준 암호 알고리즘에 원래 있던 수학적 약점을 각각 찾았다고 설명합니다. NIST의 양자 후 암호(PQC) 표준에는 영향이 없으며, 두 회사는 미국 정부와 NSA의 권고에 따라 자체 시스템의 양자 후 암호 전환을 <span class="hl">2027년 상반기로 앞당기기로</span> 했습니다.</p></div>
+        <div class="bl"><span class="bl-dot"></span><p>연구진은 Shafi Goldwasser 교수의 글을 인용해 연구를 막기보다 책임 있는 전환이 필요하다고 강조하며, 상용 모델이 새 암호 공격에 악용되지 않도록 안전장치도 강화했다고 밝힙니다.</p></div>
+      </div>
+    </div>
+    <div class="foot"><span class="src">출처 · <b>Anthropic News</b> · 12-05</span><a class="link" href="https://www.anthropic.com/news/joint-statement-cryptography" target="_blank" rel="noopener">원문 보기 →</a></div>
+  </section></div>
+<div class="slide"><section data-screen-label="04" class="card">
+    <span class="wm">2</span>
+    <div class="top"><span class="eyebrow">Section 2</span><span class="pg">04 — 10</span></div>
+    <div class="body">
+      <div class="sec"><span class="sec-line"></span><span class="sec-tag">AI 제품과 생태계</span></div>
+      <h2 class="title" style="font-size:39px; line-height:1.14; margin-top:18px;">「선제적으로 작동하는 에이전트의 대중화」<br>— <span style="color:#c15f3c;">ChatGPT Plus</span>로 확대되는 OpenAI의 Dots</h2>
+      <div class="rule"></div>
+      <div class="bullets">
+        <div class="bl"><span class="bl-dot"></span><p>생성형 AI가 대화형 챗봇을 넘어, <span class="hl">요청하기 전에 상황을 파악하고 일을 처리하는 에이전트</span>로 옮겨 가고 있습니다. OpenAI는 개인 맞춤형 에이전트 'Dots'의 제공 범위를 주요 요금제 이용자로 넓힌다고 발표했습니다.</p></div>
+        <div class="bl"><span class="bl-dot"></span><p>이제 ChatGPT Plus, Pro, Business 사용자와 유럽경제지역·영국·스위스까지 Dots가 기본 탑재됩니다. Dots는 구독 요금 인상 감지, 가격 보상 요청, 1Password 연동 로그인, ChatGPT Wallet 결제 대행 같은 일을 백그라운드에서 먼저 챙기고, <span class="hl">로그인과 결제처럼 중요한 행동은 사용자 승인을 받은 뒤 처리</span>합니다.</p></div>
+        <div class="bl"><span class="bl-dot"></span><p>1만 개 이상의 플러그인과 주요 업무 도구와도 연동되며, 매번 지시하지 않아도 과업을 추적하고 보고합니다. 이런 구조는 대화형 AI가 사용자가 정한 범위 안에서 먼저 움직이는 에이전트로 옮겨 가고 있음을 보여 줍니다.</p></div>
+      </div>
+    </div>
+    <div class="foot"><span class="src">출처 · <b>OpenAI News</b> · 12-02</span><a class="link" href="https://openai.com/index/bringing-dots-to-more-people-in-chatgpt" target="_blank" rel="noopener">원문 보기 →</a></div>
+  </section></div>
+<div class="slide"><section data-screen-label="05" class="card">
+    <span class="wm">3</span>
+    <div class="top"><span class="eyebrow">Section 2</span><span class="pg">05 — 10</span></div>
+    <div class="body">
+      <div class="sec"><span class="sec-line"></span><span class="sec-tag">AI 제품과 생태계</span></div>
+      <h2 class="title" style="font-size:44px; line-height:1.14; margin-top:18px;">「검색 엔진을 넘어 개인 지식 에이전트로」<br>— 구글 서치의 2027 비전</h2>
+      <div class="rule"></div>
+      <div class="bullets">
+        <div class="bl"><span class="bl-dot"></span><p>구글이 2027년을 목표로 검색을 사용자의 맥락과 의도를 학습하는 개인화 에이전트로 바꿀 준비를 하고 있다는 보도를, Search Engine Roundtable이 구글 내부 로드맵 문서를 바탕으로 전합니다.</p></div>
+        <div class="bl"><span class="bl-dot"></span><p>구글 서치 총괄 Liz Reid의 사내 문서에 따르면, 구글 서치는 <span class="hl">정보를 찾아 주는 것(Finding)에서 대신 일을 해 주는 것(Doing)까지</span> 넓혀 '개인 지식 에이전트'가 될 계획입니다. 사용자의 관심사, 구독, 선호 크리에이터를 학습해 맞춤형 실행 옵션을 내놓는다는 구상입니다.</p></div>
+        <div class="bl"><span class="bl-dot"></span><p>저자는 이 계획이 AI 모드의 개인화 기능(Personal intelligence)과 닮았다고 보면서, AI 모드가 <span class="hl">광고 수익화 문제로 아직 검색을 대체하지 못한</span> 만큼 2027년에 그렇게 될지 지켜보겠다고 덧붙입니다.</p></div>
+      </div>
+    </div>
+    <div class="foot"><span class="src">출처 · <b>Search Engine Roundtable</b> · 11-30</span><a class="link" href="https://www.seroundtable.com/google-search-personal-knowledge-agent-42644.html" target="_blank" rel="noopener">원문 보기 →</a></div>
+  </section></div>
+<div class="slide"><section data-screen-label="06" class="card">
+    <span class="wm">4</span>
+    <div class="top"><span class="eyebrow">Section 3</span><span class="pg">06 — 10</span></div>
+    <div class="body">
+      <div class="sec"><span class="sec-line"></span><span class="sec-tag">AI 엔지니어링과 일하는 문화</span></div>
+      <h2 class="title" style="font-size:39px; line-height:1.14; margin-top:18px;">「AI 에이전트 도입의 한계와 실질적 병목」<br>— <span style="color:#c15f3c;">Addy Osmani</span>가 말하는 야망과 검증 체계의 재설계</h2>
+      <div class="rule"></div>
+      <div class="bullets">
+        <div class="bl"><span class="bl-dot"></span><p>Addy Osmani는 많은 개발 조직이 아직 에이전트를 간단한 코드 자동 완성에만 쓰는 습관에 머물러 있다고 지적합니다. 과거 전기 모터를 들이고도 공장 배치를 바꾸지 않아 생산성이 오르지 않았던 것처럼, 일하는 방식부터 다시 설계해야 한다고 봅니다.</p></div>
+        <div class="bl"><span class="bl-dot"></span><p>그는 병목이 모델의 한계보다 <span class="hl">사람의 보수적인 목표 설정(Ambition)</span>과, 결과물을 검증하는 일(Verification)에 있다고 짚습니다. 코드를 만드는 비용이 거의 사라진 만큼, 핵심 역량은 검증하고 결정하고 가망 없는 일을 빨리 접는 판단력으로 옮겨 간다는 것입니다.</p></div>
+        <div class="bl"><span class="bl-dot"></span><p>그래서 그는 검증이 따라올 수 있는 만큼 목표를 10배에서 100배로 키워 보고, 에이전트가 실패한 일은 'IMPOSSIBLE.md'에 적어 두었다가 다음 모델이 나오면 다시 시도해 보라고 제안합니다. 결국 <span class="hl">검증 인프라가 에이전트 활용 범위를 정한다</span>는 이야기입니다.</p></div>
+      </div>
+    </div>
+    <div class="foot"><span class="src">출처 · <b>X (Addy Osmani)</b> · 12-02</span><a class="link" href="https://x.com/addyosmani/status/2128026328871952420" target="_blank" rel="noopener">원문 보기 →</a></div>
+  </section></div>
+<div class="slide"><section data-screen-label="07" class="card">
+    <span class="wm">5</span>
+    <div class="top"><span class="eyebrow">Section 3</span><span class="pg">07 — 10</span></div>
+    <div class="body">
+      <div class="sec"><span class="sec-line"></span><span class="sec-tag">AI 엔지니어링과 일하는 문화</span></div>
+      <h2 class="title" style="font-size:39px; line-height:1.14; margin-top:18px;">「AI 활용 역량에 대한 재해석」<br>— 도메인 지식 대 모델 능력의 구도를 다룬 <span style="color:#c15f3c;">Hacker News</span> 토론</h2>
+      <div class="rule"></div>
+      <div class="bullets">
+        <div class="bl"><span class="bl-dot"></span><p>AI 도구를 잘 다루는 능력이 그 자체로 전문 기술인지를 두고 Hacker News에서 논의가 활발했습니다. 질문을 올린 사람은 위키나 스킬 같은 작업 방식보다 <span class="hl">현장의 도메인 지식이 결과물의 품질을 좌우한다</span>고 봤고, 댓글에서는 찬반이 갈렸습니다.</p></div>
+        <div class="bl"><span class="bl-dot"></span><p>댓글 중에는 프로그래밍을 전혀 모르는 한 성공회 신부가 1940년대 전례 절차와 텍스트 배치 규칙에 대한 지식만으로 열흘 만에 전례서 앱을 만들었다는 경험담도 있었습니다. 그는 코딩은 못 해도 규칙과 오류를 정확히 판별할 수 있었기에 AI를 지시하고 검증할 수 있었다며, 기술 지식보다 도메인 지식이 훨씬 크게 작용했다고 설명했습니다.</p></div>
+        <div class="bl"><span class="bl-dot"></span><p>반면 같은 도구를 쓰는 주니어가 막힌 일을 넘겨받으면 풀린다며, <span class="hl">AI 활용 실력은 분명히 있다</span>는 댓글도 여럿 달렸습니다. 그 실력이 무엇인지에 대해서는 언제 끼어들지 아는 감각, 모델이 바뀔 때마다 달라지는 직관 등으로 답이 갈렸습니다.</p></div>
+      </div>
+    </div>
+    <div class="foot"><span class="src">출처 · <b>Hacker News (Ask HN)</b> · 12-07</span><a class="link" href="https://news.ycombinator.com/item?id=50796504" target="_blank" rel="noopener">원문 보기 →</a></div>
+  </section></div>
+<div class="slide"><section data-screen-label="08" class="card">
+    <span class="wm">6</span>
+    <div class="top"><span class="eyebrow">Section 4</span><span class="pg">08 — 10</span></div>
+    <div class="body">
+      <div class="sec"><span class="sec-line"></span><span class="sec-tag">사내 AI 커피챗 인사이트</span></div>
+      <h2 class="title" style="font-size:39px; line-height:1.14; margin-top:18px;">「공통 도구에서 개인화로」<br>— 사내 AI 커피챗 2회차에서 4인의 개발자가 공유한 AI 환경 구성과 세션 관리 노하우</h2>
+      <div class="rule"></div>
+      <div class="bullets">
+        <div class="bl"><span class="bl-dot"></span><p>사내 개발자 네 명이 각자의 AI 활용 방식을 나눈 이번 소모임에서는, 전사 공통 도구보다 개인 워크플로우에 맞춘 환경 구성이 주로 다뤄졌습니다. 참석자들은 남이 만든 도구를 익히는 것보다 <span class="hl">AI로 내게 맞는 도구를 직접 만드는 편이 빠르고 유연하다</span>고 입을 모았고, 그래서 오간 이야기도 완성된 도구보다는 Jira 티켓 처리 자동화나 PR 요약 같은 아이디어 중심이었습니다.</p></div>
+        <div class="bl"><span class="bl-dot"></span><p>여러 작업을 동시에 할 때 맥락을 잃지 않는 법으로는 세션 이름 바꾸기, 요약 패널, HTML 보고서 등 저마다 다른 방법이 나왔습니다. 반복되는 명확한 일은 스크립트나 브라우저 확장으로 빼고, <span class="hl">LLM은 정형화되지 않은 실험과 탐색에 쓴다</span>는 기준도 함께 나눴습니다.</p></div>
+        <div class="bl"><span class="bl-dot"></span><p>낯선 코드를 빨리 읽어야 할 때 AI와 이해도를 맞춰 보는 등, 일하는 편의를 높이는 시도도 있었습니다. 자세한 노하우는 사내 위키 원문에서 볼 수 있습니다.</p></div>
+      </div>
+    </div>
+    <div class="foot"><span class="src">출처 · <b>A3 TF 커피챗 2회차</b> · 10-23</span><a class="link" href="https://wiki.navercorp.com/pages/viewpage.action?pageId=6049807860" target="_blank" rel="noopener">원문 보기 →</a></div>
+  </section></div>
+<div class="slide"><section data-screen-label="09" class="card">
+    <span class="wm">7</span>
+    <div class="top"><span class="eyebrow">Section 4</span><span class="pg">09 — 10</span></div>
+    <div class="body">
+      <div class="sec"><span class="sec-line"></span><span class="sec-tag">사내 AI 커피챗 인사이트</span></div>
+      <h2 class="title" style="font-size:39px; line-height:1.14; margin-top:18px;">「"누가 읽는가"로 달라지는 기준」<br>— 사내 AI 커피챗 3회차에서 4인의 개발자가 나눈 AI 문서 검수와 소통 기준</h2>
+      <div class="rule"></div>
+      <div class="bullets">
+        <div class="bl"><span class="bl-dot"></span><p>네 명이 참석한 세 번째 커피챗에서는 AI가 쓴 문서를 사람이 어디까지 고쳐서 공유해야 하는지를 이야기했습니다. 참석자들은 무조건 사람이 쓴 글처럼 다듬던 방식에서 벗어나, <span class="hl">그 글을 읽는 쪽이 사람인지 AI인지에 따라 다듬는 정도를 달리하는</span> 경험을 나눴습니다.</p></div>
+        <div class="bl"><span class="bl-dot"></span><p>PR 본문이나 이슈 코멘트처럼 AI가 먼저 읽고 요약하는 글까지 사람이 읽기 좋게 다듬는 것이 수고와 토큰 낭비가 아니냐는 고민이 나왔습니다. AI가 읽을 글은 거의 그대로 둔다는 참석자도 있었지만, PR 코멘트만큼은 사람이 읽는다고 보는 팀도 있어 의견이 갈렸습니다. 사람이 읽는 글도 손으로 일일이 고치기보다, <span class="hl">거슬리는 단어를 금지어로 등록하거나 자기 말투를 AI에 학습시켜</span> 수고를 줄이는 시도들이 공유됐습니다.</p></div>
+        <div class="bl"><span class="bl-dot"></span><p>자세한 논의와 사례는 사내 위키 원문에서 확인할 수 있습니다.</p></div>
+      </div>
+    </div>
+    <div class="foot"><span class="src">출처 · <b>A3 TF 커피챗 3회차</b> · 11-25</span><a class="link" href="https://wiki.navercorp.com/pages/viewpage.action?pageId=6252827340" target="_blank" rel="noopener">원문 보기 →</a></div>
+  </section></div>
+<div class="slide"><section data-screen-label="13" class="card">
+    <span class="wm">21</span>
+    <div class="top"><span class="eyebrow">마무리</span><span class="pg">10 — 10</span></div>
+    <div class="body">
+      <div class="sec"><span class="sec-line"></span><span class="sec-tag">THE END</span></div>
+      <h2 class="title" style="font-size:80px; line-height:1.12; margin-top:22px;">여기까지입니다</h2>
+      <div class="rule"></div>
+      <div style="margin-top:42px; display:flex; flex-direction:column; gap:22px; max-width:900px;">
+        <p style="font-weight:450; font-size:35px; line-height:1.55; color:#413c33;">마음이 간 항목은 <span class="hl">위키 트렌드 노트 #21</span>에서 원문으로 이어집니다.</p>
+        <p style="font-weight:450; font-size:35px; line-height:1.55; color:#413c33;">천천히 살펴보시고, 다음 회차 <span class="hl">#22</span>에서 다시 뵙겠습니다.</p>
+      </div>
+      <div style="margin-top:46px; display:flex; align-items:center; gap:18px; flex-wrap:wrap;">
+        <a class="link" href="https://wiki.navercorp.com/spaces/VERCOMFORM/pages/5270575630/A3+TF+%ED%8A%B8%EB%A0%8C%EB%93%9C+%EB%85%B8%ED%8A%B8" target="_blank" rel="noopener">위키에서 원문 보기 →</a>
+        <span style="font-weight:450; font-size:26px; color:#a99f8c;">전체 노트는 위키 트렌드 노트에 있습니다.</span>
+      </div>
+    </div>
+    <div class="foot"><span class="src">A3 TF · 주간 AI 브리핑</span><span class="handle">A3 TF · #21</span></div>
+  </section></div>
+</div>
+<button class="nav" id="prev" aria-label="이전">‹</button>
+<button class="nav" id="next" aria-label="다음">›</button>
+<div class="hint">← 밀어서 넘기기 →</div>
+
+  <script>
+  (function(){
+    var deck=document.querySelector('.deck'), cur=document.getElementById('cur'),
+        bar=document.getElementById('bar'), hint=document.querySelector('.hint'), N=10;
+    function fit(){
+      var vw=window.innerWidth, vh=window.innerHeight, root=document.documentElement.style, z, ch, cs;
+      if(vh>=vw){ z=vw*0.97/1080; cs=vh*0.72; ch=cs/z; }        // 세로(모바일): 포트레이트로 크게
+      else { z=Math.min(vw,vh)*0.94/1080; ch=1080; cs=1080*z; } // 가로(데스크톱): 정사각 맞춤
+      root.setProperty('--z', z);
+      root.setProperty('--ch', ch+'px');
+      root.setProperty('--cs', cs+'px');
+    }
+    function pad(n){return (n<10?'0':'')+n;}
+    function upd(){
+      var i=Math.round(deck.scrollLeft/deck.clientWidth);
+      if(i<0)i=0; if(i>N-1)i=N-1;
+      if(cur)cur.textContent=pad(i+1);
+      bar.style.width=((i+1)/N*100)+'%';
+    }
+    fit(); upd();
+    deck.addEventListener('scroll', function(){ upd(); if(hint&&!hint.classList.contains('gone'))hint.classList.add('gone'); }, {passive:true});
+    window.addEventListener('resize', function(){ fit(); upd(); });
+    window.addEventListener('orientationchange', function(){ setTimeout(function(){fit();upd();},200); });
+    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
+    setTimeout(fit,400);
+    window.addEventListener('keydown', function(e){
+      if(e.key==='ArrowRight'||e.key===' ') { deck.scrollBy({left:deck.clientWidth,behavior:'smooth'}); e.preventDefault(); }
+      if(e.key==='ArrowLeft') deck.scrollBy({left:-deck.clientWidth,behavior:'smooth'});
+    });
+    document.getElementById('next').onclick=function(){ deck.scrollBy({left:deck.clientWidth,behavior:'smooth'}); };
+    document.getElementById('prev').onclick=function(){ deck.scrollBy({left:-deck.clientWidth,behavior:'smooth'}); };
+    setTimeout(function(){ if(hint) hint.classList.add('gone'); }, 3500);
+  })();
+  </script>
+</body>
+</html>
